@@ -412,7 +412,7 @@ Cada item abaixo deve receber veredito **APROVADO** ou **REPROVADO** no relatór
 - **Critério de aprovação:**
   1. Organizador B recebe HTTP **`403`** (HTML e JSON) sem nenhuma exposição do nome do evento ou dos números do painel (`350,00`, `event-panel`).
   2. Participante recebe HTTP **`403`** (HTML e JSON) sem nenhuma exposição de dados do evento ou do painel.
-  3. Visitante recebe redirect HTTP **`302`** para `/login` em HTML e HTTP **`401`** em JSON, sem nenhuma exposição de dados do painel.
+  3. Visitante recebe HTTP **`401`** (HTML e JSON), sem nenhuma exposição de dados do painel.
 
 ---
 
