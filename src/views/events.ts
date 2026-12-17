@@ -1,0 +1,305 @@
+import {
+  EventRecord,
+  EventStatus,
+  formatPriceCents,
+  formatPriceForInput,
+  formatStartsAtForDisplay,
+  formatStartsAtForInput,
+} from "../services/events";
+import { escapeHtml, renderLayout } from "./layout";
+
+export interface EventFormValues {
+  name?: string;
+  startsAt?: string;
+  location?: string;
+  capacity?: string;
+  price?: string;
+}
+
+export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
+  draft: "Rascunho",
+  published: "Publicado",
+  cancelled: "Cancelado",
+};
+
+function renderStatusBadge(status: EventStatus): string {
+  const label = EVENT_STATUS_LABELS[status];
+  return `<span class="badge badge-${status}">${escapeHtml(label)}</span>`;
+}
+
+function renderValidationErrors(errors?: string[]): string {
+  if (!errors || errors.length === 0) {
+    return "";
+  }
+  const items = errors.map((msg) => `<li>${escapeHtml(msg)}</li>`).join("");
+  return `<div class="errors" role="alert"><strong>Corrija os seguintes erros:</strong><ul>${items}</ul></div>`;
+}
+
+export function renderPublicShowcase(events: EventRecord[]): string {
+  const content =
+    events.length === 0
+      ? `<section class="panel"><p class="muted">Nenhum evento disponível no momento.</p></section>`
+      : `<div class="grid">
+          ${events
+            .map(
+              (event) => `
+            <article class="card" data-event-id="${escapeHtml(event.id)}">
+              <h2>${escapeHtml(event.name)}</h2>
+              <p><strong>Data e hora:</strong> ${escapeHtml(formatStartsAtForDisplay(event.startsAt))}</p>
+              <p><strong>Local:</strong> ${escapeHtml(event.location)}</p>
+              <p><strong>Preço:</strong> ${escapeHtml(formatPriceCents(event.priceCents))}</p>
+              <p><strong>Vagas disponíveis:</strong> ${event.availableSeats}</p>
+            </article>
+          `
+            )
+            .join("")}
+        </div>`;
+
+  return renderLayout({
+    title: "Vitrine de Eventos",
+    body: `
+      <h1>Eventos disponíveis</h1>
+      ${content}
+    `,
+  });
+}
+
+export function renderOrganizerEventsList(
+  events: EventRecord[],
+  organizerName: string
+): string {
+  const rows =
+    events.length === 0
+      ? `<section class="panel"><p class="muted">Você ainda não cadastrou nenhum evento.</p></section>`
+      : `<table>
+          <thead>
+            <tr>
+              <th>Evento</th>
+              <th>Estado</th>
+              <th>Data e hora</th>
+              <th>Local</th>
+              <th>Preço</th>
+              <th>Lotação</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${events
+              .map(
+                (event) => `
+              <tr>
+                <td>${escapeHtml(event.name)}</td>
+                <td>${renderStatusBadge(event.status)}</td>
+                <td>${escapeHtml(formatStartsAtForDisplay(event.startsAt))}</td>
+                <td>${escapeHtml(event.location)}</td>
+                <td>${escapeHtml(formatPriceCents(event.priceCents))}</td>
+                <td>${event.occupiedSeats} / ${event.capacity}</td>
+                <td><a href="/organizer/events/${escapeHtml(event.id)}">Gerenciar</a></td>
+              </tr>
+            `
+              )
+              .join("")}
+          </tbody>
+        </table>`;
+
+  return renderLayout({
+    title: "Meus Eventos",
+    body: `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.25rem;">
+        <div>
+          <h1 style="margin:0;">Área do Organizador</h1>
+          <p class="muted" style="margin:0.25rem 0 0;">Organizador: ${escapeHtml(organizerName)}</p>
+        </div>
+        <a class="btn" href="/organizer/events/new">Novo evento</a>
+      </div>
+      ${rows}
+    `,
+  });
+}
+
+export function renderNewEventPage(options?: {
+  values?: EventFormValues;
+  errors?: string[];
+}): string {
+  const values = options?.values ?? {};
+
+  return renderLayout({
+    title: "Novo Evento",
+    body: `
+      <h1>Criar novo evento</h1>
+      <p><a href="/organizer/events">&larr; Voltar para meus eventos</a></p>
+      <section class="panel">
+        ${renderValidationErrors(options?.errors)}
+        <form method="POST" action="/organizer/events">
+          <div class="field">
+            <label for="name">Nome do evento</label>
+            <input id="name" name="name" type="text" required value="${escapeHtml(values.name ?? "")}" />
+          </div>
+          <div class="field">
+            <label for="startsAt">Data e hora de início</label>
+            <input id="startsAt" name="startsAt" type="datetime-local" required value="${escapeHtml(values.startsAt ?? "")}" />
+          </div>
+          <div class="field">
+            <label for="location">Local</label>
+            <input id="location" name="location" type="text" required value="${escapeHtml(values.location ?? "")}" />
+          </div>
+          <div class="field">
+            <label for="capacity">Lotação</label>
+            <input id="capacity" name="capacity" type="number" min="1" step="1" required value="${escapeHtml(values.capacity ?? "")}" />
+          </div>
+          <div class="field">
+            <label for="price">Preço (R$)</label>
+            <input id="price" name="price" type="text" placeholder="100,00" required value="${escapeHtml(values.price ?? "")}" />
+          </div>
+          <button type="submit">Criar rascunho</button>
+        </form>
+      </section>
+    `,
+  });
+}
+
+export function renderEventManagePage(
+  event: EventRecord,
+  options?: {
+    editValues?: EventFormValues;
+    errors?: string[];
+    actionError?: string;
+  }
+): string {
+  const safeId = escapeHtml(event.id);
+  const editValues: EventFormValues = options?.editValues ?? {
+    name: event.name,
+    startsAt: formatStartsAtForInput(event.startsAt),
+    location: event.location,
+    capacity: String(event.capacity),
+    price: formatPriceForInput(event.priceCents),
+  };
+
+  const actionErrorBanner = options?.actionError
+    ? `<div class="errors" role="alert">${escapeHtml(options.actionError)}</div>`
+    : "";
+
+  const publishSection =
+    event.status === "draft"
+      ? `
+      <section id="event-publish" class="panel">
+        <h2>Publicação</h2>
+        <p>Este evento está em rascunho e ainda não aparece na vitrine pública.</p>
+        <form method="POST" action="/organizer/events/${safeId}/publish">
+          <button type="submit" class="success">Publicar evento</button>
+        </form>
+      </section>
+    `
+      : "";
+
+  const editSection =
+    event.status === "cancelled"
+      ? `
+      <section id="event-edit" class="panel">
+        <h2>Edição do evento</h2>
+        <p class="notice">Evento cancelado não pode ser editado nem republicado.</p>
+      </section>
+    `
+      : `
+      <section id="event-edit" class="panel">
+        <h2>Edição do evento</h2>
+        ${renderValidationErrors(options?.errors)}
+        <form method="POST" action="/organizer/events/${safeId}/edit">
+          <div class="field">
+            <label for="edit-name">Nome do evento</label>
+            <input id="edit-name" name="name" type="text" required value="${escapeHtml(editValues.name ?? "")}" />
+          </div>
+          <div class="field">
+            <label for="edit-startsAt">Data e hora de início</label>
+            <input id="edit-startsAt" name="startsAt" type="datetime-local" required value="${escapeHtml(editValues.startsAt ?? "")}" />
+          </div>
+          <div class="field">
+            <label for="edit-location">Local</label>
+            <input id="edit-location" name="location" type="text" required value="${escapeHtml(editValues.location ?? "")}" />
+          </div>
+          <div class="field">
+            <label for="edit-capacity">Lotação (mínimo atual: ${Math.max(1, event.occupiedSeats)})</label>
+            <input id="edit-capacity" name="capacity" type="number" min="${Math.max(1, event.occupiedSeats)}" step="1" required value="${escapeHtml(editValues.capacity ?? "")}" />
+          </div>
+          <div class="field">
+            <label for="edit-price">Preço (R$)</label>
+            <input id="edit-price" name="price" type="text" required value="${escapeHtml(editValues.price ?? "")}" />
+          </div>
+          <button type="submit">Salvar alterações</button>
+        </form>
+      </section>
+    `;
+
+  const cancelSection =
+    event.status === "published"
+      ? `
+      <section id="event-cancel" class="panel">
+        <h2>Cancelamento</h2>
+        <p>O cancelamento é irreversível. O evento sairá da vitrine e não poderá ser editado nem republicado.</p>
+        <form method="POST" action="/organizer/events/${safeId}/cancel">
+          <button type="submit" class="danger">Cancelar evento</button>
+        </form>
+      </section>
+    `
+      : event.status === "cancelled"
+        ? `
+      <section id="event-cancel" class="panel">
+        <h2>Cancelamento</h2>
+        <p class="notice"><strong>Evento cancelado</strong> — esta ação é irreversível.</p>
+      </section>
+    `
+        : `
+      <section id="event-cancel" class="panel">
+        <h2>Cancelamento</h2>
+        <p class="muted">Apenas eventos publicados podem ser cancelados.</p>
+      </section>
+    `;
+
+  const panelSection = `
+    <section id="event-panel" class="panel">
+      <h2>Painel do evento</h2>
+      <p><strong>Vagas disponíveis:</strong> ${event.availableSeats}</p>
+      <p><strong>Lotação:</strong> ${event.capacity}</p>
+      <p><strong>Vagas ocupadas:</strong> ${event.occupiedSeats}</p>
+    </section>
+  `;
+
+  const checkinSection =
+    event.status === "cancelled"
+      ? `
+      <section id="event-checkin" class="panel">
+        <h2>Check-in</h2>
+        <p class="notice">Evento cancelado</p>
+      </section>
+    `
+      : `
+      <section id="event-checkin" class="panel">
+        <h2>Check-in</h2>
+        <p class="muted">O módulo de validação de códigos de check-in será habilitado nesta seção.</p>
+      </section>
+    `;
+
+  return renderLayout({
+    title: `Gestão: ${event.name}`,
+    body: `
+      <p><a href="/organizer/events">&larr; Voltar para meus eventos</a></p>
+      ${actionErrorBanner}
+      <section id="event-summary" class="panel">
+        <h1>${escapeHtml(event.name)}</h1>
+        <p><strong>ID:</strong> <code>${safeId}</code></p>
+        <p><strong>Estado:</strong> ${renderStatusBadge(event.status)}</p>
+        <p><strong>Data e hora:</strong> ${escapeHtml(formatStartsAtForDisplay(event.startsAt))}</p>
+        <p><strong>Local:</strong> ${escapeHtml(event.location)}</p>
+        <p><strong>Lotação:</strong> ${event.capacity}</p>
+        <p><strong>Vagas ocupadas:</strong> ${event.occupiedSeats}</p>
+        <p><strong>Vagas disponíveis:</strong> ${event.availableSeats}</p>
+        <p><strong>Preço:</strong> ${escapeHtml(formatPriceCents(event.priceCents))}</p>
+      </section>
+      ${publishSection}
+      ${editSection}
+      ${cancelSection}
+      ${panelSection}
+      ${checkinSection}
+    `,
+  });
+}
