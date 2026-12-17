@@ -25,6 +25,8 @@ A tensão central do enunciado: *features que funcionam sozinhas e quebram quand
 | Nº de features | **8** |
 | Forma de entrega | Repo público no GitHub, branch `main` |
 
+> ⚠️ **Divergência assumida (decisão do Arthur, 17/12):** o enunciado limita o agente de código a Claude Code, Codex, Gemini CLI e Cursor — o Antigravity está fora dessa lista. O implementador **continua sendo o Antigravity** por decisão consciente do Arthur (usar a cota AI Pro). O relatório de avaliação registrará "Antigravity" como ferramenta; o risco de o corretor apontar a divergência foi aceito.
+
 Estado verificado das ferramentas (dez/2026):
 - `agy` v1.5.26 em `~/.local/bin/agy`, autenticado na conta AI Pro (token OAuth salvo), wrapper `agy-task` pronto. Cota Gemini 100% disponível.
 - `claude` em `~/.local/bin/claude` (instalado; auth por API key/ponte na hora de rodar).
@@ -167,6 +169,12 @@ catraca/
 - **Avaliador (independente)**: Claude Code, sempre em **contexto separado** do implementador. Cada feature é avaliada contra seu contrato pelo Claude Code; relatório commitado uma vez, nunca alterado, com data/commit/ferramenta/modelo/veredito por item + evidência. Quem implementa (Antigravity) nunca avalia.
 - **Reserva**: Gemini CLI, entra só se o Antigravity ou o Claude Code travar.
 - **Fluxo do avaliador**: ao final, rodar os 18 passos contra a `main` a partir de **clone limpo** — é quando as features se encontram que as falhas aparecem.
+
+### Regras de commit (exigidas pelo enunciado)
+
+1. **Relatório imutável e único.** Cada relatório de avaliação é commitado **uma vez** e nunca mais editado. O corretor confere com `git log --format="%h %ad" --date=iso -- <caminho>` que aparece em **um único commit**. Item reprovado → reavaliação gera **relatório novo**, nunca edita o antigo.
+2. **PRs da wave intercalados no tempo.** O primeiro commit de cada PR da wave é anterior ao último commit dos outros. Os 4 worktrees rodam **de verdade em paralelo**, commitando conforme avançam — nunca terminar um e começar o outro.
+3. **Ordem de commits:** PRD → spec/plano/contrato → implementação → relatório, fase a fase com mensagens claras. Tudo na `main`; um projeto por repositório; os PRs da wave continuam visíveis no GitHub.
 
 ---
 
