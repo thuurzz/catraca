@@ -465,7 +465,7 @@ export async function listPublishedEvents(): Promise<EventRecord[]> {
 }
 
 function isProvided(v: unknown): boolean {
-  return v !== undefined && v !== null && v !== "";
+  return v !== undefined && v !== null;
 }
 
 export async function updateEvent(
