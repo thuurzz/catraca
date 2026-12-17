@@ -3,8 +3,8 @@ import {
   requireOrganizerContext,
   wantsJson,
 } from "../middleware/organizerContext";
+import { cancelPublishedEvent } from "../services/cancellation";
 import {
-  cancelEvent,
   createEvent,
   EventDomainError,
   EventRawInput,
@@ -321,13 +321,18 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
       const { id } = request.params;
 
       try {
-        const event = await cancelEvent(id, organizer.id);
+        await tryResolveDueCharges(app);
+        const result = await cancelPublishedEvent(id, organizer.id);
 
         if (wantsJson(request)) {
-          return reply.code(200).send({ event });
+          return reply.code(200).send({
+            event: result.event,
+            cancelledTickets: result.cancelledTickets,
+            refundedTickets: result.refundedTickets,
+          });
         }
 
-        return reply.redirect(`/organizer/events/${event.id}`, 303);
+        return reply.redirect(`/organizer/events/${result.event.id}`, 303);
       } catch (err) {
         if (err instanceof EventDomainError) {
           if (err.statusCode === 403 || err.statusCode === 404) {
