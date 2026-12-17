@@ -24,8 +24,7 @@ A tensão central do enunciado: *features que funcionam sozinhas e quebram quand
 | Forma de entrega | Repo público no GitHub, branch `main` |
 
 Pendências a confirmar na execução:
-- Onde está o binário do Gemini CLI (não está no PATH do host do Hermes).
-- Autenticação do Gemini CLI (OAuth / API key).
+- Autenticação do Gemini CLI (exportar `GEMINI_API_KEY` na hora de rodar — Arthur já tem a chave).
 
 ---
 
@@ -160,13 +159,13 @@ catraca/
 1. **R07** — prova de concorrência é o calcanhar de aquiles. Mitigado por UPDATE atômico + teste dedicado + rajada repetida.
 2. **Custo de artefatos** — 8 features = 32 artefatos + PRD + estado. É o preço da demonstração metodológica.
 3. **Avaliação independente de verdade** — o maior risco de "falsificar" é o implementador avaliar a si mesmo. Agentes distintos, à risca.
-4. **Gemini CLI** — binário e auth precisam ser confirmados antes da execução.
+4. **Gemini CLI** — instalado (v0.74.0, em `~/.local/bin/gemini`); falta só exportar `GEMINI_API_KEY` na hora de rodar.
 
 ---
 
 ## 8. Plano de execução (próxima sessão)
 
-1. Confirmar binário + auth do Gemini CLI.
+1. Exportar `GEMINI_API_KEY` antes de rodar o Gemini CLI (binário já instalado).
 2. Escrever o PRD (`prd/PRD.md`) — features, provê/consome, grafo, waves, critérios de aceite (cada um citando sua regra), critérios cross-feature, fora de escopo.
 3. Montar o esqueleto do repo + harness (docker-compose, scripts, seed, AGENTS.md).
 4. Wave 0 (F1, F2, F4) — spec/plano/contrato, depois implementação.
