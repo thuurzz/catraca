@@ -22,6 +22,7 @@ import {
   renderPublicShowcase,
 } from "../views/events";
 import { renderErrorPage } from "../views/layout";
+import { tryResolveDueCharges } from "./tickets";
 
 interface EventIdParams {
   id: string;
@@ -74,6 +75,7 @@ function sendAccessOrNotFoundError(
 export async function eventRoutes(app: FastifyInstance): Promise<void> {
   // Vitrine pública (R02): lista exclusivamente eventos publicados
   app.get("/", async (request, reply) => {
+    await tryResolveDueCharges(app);
     const events = await listPublishedEvents();
 
     if (wantsJson(request)) {
@@ -168,6 +170,7 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
       const { id } = request.params;
 
       try {
+        await tryResolveDueCharges(app);
         const event = await getOrganizerEventById(id, organizer.id);
         const manageUrl = `/organizer/events/${event.id}`;
 

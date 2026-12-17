@@ -36,26 +36,73 @@ function renderValidationErrors(errors?: string[]): string {
   return `<div class="errors" role="alert"><strong>Corrija os seguintes erros:</strong><ul>${items}</ul></div>`;
 }
 
+export interface ShowcasePurchaseFeedback {
+  eventId?: string;
+  error?: string;
+  cardNumber?: string;
+}
+
 export function renderPublicShowcase(
   events: EventRecord[],
-  auth?: AuthContext
+  auth?: AuthContext,
+  purchaseFeedback?: ShowcasePurchaseFeedback
 ): string {
+  const feedbackMatchesVisibleEvent = Boolean(
+    purchaseFeedback?.eventId &&
+      events.some((event) => event.id === purchaseFeedback.eventId)
+  );
+  const topFeedbackBanner =
+    purchaseFeedback?.error && !feedbackMatchesVisibleEvent
+      ? `<div class="errors" role="alert">${escapeHtml(purchaseFeedback.error)}</div>`
+      : "";
+
   const content =
     events.length === 0
       ? `<section class="panel"><p class="muted">Nenhum evento disponível no momento.</p></section>`
       : `<div class="grid">
           ${events
-            .map(
-              (event) => `
-            <article class="card" data-event-id="${escapeHtml(event.id)}">
+            .map((event) => {
+              const safeId = escapeHtml(event.id);
+              const isTargetEvent = purchaseFeedback?.eventId === event.id;
+              const eventFeedbackBanner =
+                isTargetEvent && purchaseFeedback?.error
+                  ? `<div class="errors" role="alert">${escapeHtml(purchaseFeedback.error)}</div>`
+                  : "";
+              const cardValue = isTargetEvent
+                ? purchaseFeedback?.cardNumber ?? ""
+                : "";
+
+              let actionBlock: string;
+              if (event.availableSeats === 0) {
+                actionBlock = `<p class="sold-out">Ingressos esgotados</p>`;
+              } else if (auth?.role === "participant") {
+                actionBlock = `
+                  <form method="POST" action="/events/${safeId}/purchase" class="purchase-form">
+                    <div class="field">
+                      <label for="card-${safeId}">Cartão (16 dígitos)</label>
+                      <input id="card-${safeId}" name="cardNumber" type="text" inputmode="numeric" maxlength="16" placeholder="4000000000000001" required value="${escapeHtml(cardValue)}" />
+                    </div>
+                    <button type="submit">Comprar ingresso</button>
+                  </form>
+                `;
+              } else if (auth?.role === "organizer") {
+                actionBlock = `<p class="muted">Entre com uma conta de participante para comprar ingressos.</p>`;
+              } else {
+                actionBlock = `<p class="muted"><a href="/login">Entre</a> ou <a href="/register">crie uma conta</a> para comprar ingresso.</p>`;
+              }
+
+              return `
+            <article class="card" data-event-id="${safeId}">
               <h2>${escapeHtml(event.name)}</h2>
               <p><strong>Data e hora:</strong> ${escapeHtml(formatStartsAtForDisplay(event.startsAt))}</p>
               <p><strong>Local:</strong> ${escapeHtml(event.location)}</p>
               <p><strong>Preço:</strong> ${escapeHtml(formatPriceCents(event.priceCents))}</p>
               <p><strong>Vagas disponíveis:</strong> ${event.availableSeats}</p>
+              ${eventFeedbackBanner}
+              ${actionBlock}
             </article>
-          `
-            )
+          `;
+            })
             .join("")}
         </div>`;
 
@@ -64,6 +111,7 @@ export function renderPublicShowcase(
     auth,
     body: `
       <h1>Eventos disponíveis</h1>
+      ${topFeedbackBanner}
       ${content}
     `,
   });

@@ -150,6 +150,33 @@ export function renderLayout(options: LayoutOptions): string {
     .badge-draft { background: #fef9c3; color: var(--warning); }
     .badge-published { background: #dcfce7; color: var(--success); }
     .badge-cancelled { background: #fee2e2; color: var(--danger); }
+    .badge-pending { background: #fef9c3; color: var(--warning); }
+    .badge-confirmed { background: #dcfce7; color: var(--success); }
+    .badge-declined { background: #fee2e2; color: var(--danger); }
+    .badge-refunded { background: #e0e7ff; color: #3730a3; }
+    .sold-out {
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 6px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      font-weight: 600;
+    }
+    .purchase-form {
+      margin-top: 0.9rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+    }
+    .ticket-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+    }
     .errors {
       background: #fef2f2;
       border: 1px solid #fecaca;

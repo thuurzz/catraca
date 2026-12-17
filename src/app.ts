@@ -3,12 +3,15 @@ import { loadSession, organizerPrefixGuard } from "./middleware/auth";
 import { authRoutes } from "./routes/auth";
 import { eventRoutes } from "./routes/events";
 import { healthRoutes } from "./routes/health";
+import { ticketRoutes } from "./routes/tickets";
 import { PaymentGateway, registerGateway } from "./services/gateway";
+import { applyGatewayDecision } from "./services/tickets";
 
 export interface BuildAppOptions {
   logger?: boolean;
   startGatewayWorker?: boolean;
   gateway?: PaymentGateway;
+  registerTicketDecisionHandler?: boolean;
 }
 
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
@@ -20,6 +23,12 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     gateway: options.gateway,
     startGatewayWorker: options.startGatewayWorker,
   });
+
+  if (options.registerTicketDecisionHandler ?? !options.gateway) {
+    app.gateway.registerDecisionHandler(async (decisionEvent) => {
+      await applyGatewayDecision(decisionEvent);
+    });
+  }
 
   app.addContentTypeParser(
     "application/x-www-form-urlencoded",
@@ -47,6 +56,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   app.register(healthRoutes);
   app.register(authRoutes);
   app.register(eventRoutes);
+  app.register(ticketRoutes);
 
   return app;
 }
