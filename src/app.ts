@@ -3,14 +3,22 @@ import { loadSession, organizerPrefixGuard } from "./middleware/auth";
 import { authRoutes } from "./routes/auth";
 import { eventRoutes } from "./routes/events";
 import { healthRoutes } from "./routes/health";
+import { PaymentGateway, registerGateway } from "./services/gateway";
 
 export interface BuildAppOptions {
   logger?: boolean;
+  startGatewayWorker?: boolean;
+  gateway?: PaymentGateway;
 }
 
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   const app = Fastify({
     logger: options.logger ?? true,
+  });
+
+  registerGateway(app, {
+    gateway: options.gateway,
+    startGatewayWorker: options.startGatewayWorker,
   });
 
   app.addContentTypeParser(
