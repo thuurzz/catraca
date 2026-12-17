@@ -819,7 +819,7 @@ describe("F6 — Cancelamento irreversível de eventos (F6-CA01..F6-CA04, CF-05,
     const panelMatch = manageHtml.body.match(
       /<section id="event-panel"[\s\S]*?<\/section>/
     );
-    expect(panelMatch?.[0]).toContain("Vagas disponíveis:</strong> 0");
+    expect(panelMatch?.[0]).toContain('data-metric="available-seats" data-value="0"');
 
     // findTicketByCodeWithEvent e markTicketCheckedIn refletem bloqueio de check-in
     const foundC6 = await findTicketByCodeWithEvent(ticketC6.code);
