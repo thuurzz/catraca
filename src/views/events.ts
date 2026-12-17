@@ -7,6 +7,7 @@ import {
   formatStartsAtForInput,
 } from "../services/events";
 import { AuthContext } from "../types/fastify";
+import { CheckInViewFeedback, renderCheckInSection } from "./checkin";
 import { escapeHtml, renderLayout } from "./layout";
 
 export interface EventFormValues {
@@ -222,6 +223,7 @@ export function renderEventManagePage(
     errors?: string[];
     actionError?: string;
     auth?: AuthContext;
+    checkInResult?: CheckInViewFeedback;
   }
 ): string {
   const safeId = escapeHtml(event.id);
@@ -322,20 +324,7 @@ export function renderEventManagePage(
     </section>
   `;
 
-  const checkinSection =
-    event.status === "cancelled"
-      ? `
-      <section id="event-checkin" class="panel">
-        <h2>Check-in</h2>
-        <p class="notice">Evento cancelado</p>
-      </section>
-    `
-      : `
-      <section id="event-checkin" class="panel">
-        <h2>Check-in</h2>
-        <p class="muted">O módulo de validação de códigos de check-in será habilitado nesta seção.</p>
-      </section>
-    `;
+  const checkinSection = renderCheckInSection(event, options?.checkInResult);
 
   return renderLayout({
     title: `Gestão: ${event.name}`,

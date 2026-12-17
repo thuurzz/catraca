@@ -1,6 +1,7 @@
 import Fastify, { FastifyInstance } from "fastify";
 import { loadSession, organizerPrefixGuard } from "./middleware/auth";
 import { authRoutes } from "./routes/auth";
+import { checkinRoutes } from "./routes/checkin";
 import { eventRoutes } from "./routes/events";
 import { healthRoutes } from "./routes/health";
 import { ticketRoutes } from "./routes/tickets";
@@ -56,6 +57,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   app.register(healthRoutes);
   app.register(authRoutes);
   app.register(eventRoutes);
+  app.register(checkinRoutes);
   app.register(ticketRoutes);
 
   return app;
