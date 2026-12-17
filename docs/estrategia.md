@@ -19,12 +19,27 @@ A tensão central do enunciado: *features que funcionam sozinhas e quebram quand
 | Decisão | Escolha |
 |---|---|
 | Stack | Node.js + TypeScript + PostgreSQL (via Docker) |
-| Agentes de código | **Claude Code + Gemini CLI** (combinados) |
+| Agente principal (implementa) | **Antigravity CLI (`agy`)** — cota Google AI Pro |
+| Agente avaliador (independente) | **Claude Code** |
+| Agente reserva | **Gemini CLI** (standby, não entra no fluxo padrão) |
 | Nº de features | **8** |
 | Forma de entrega | Repo público no GitHub, branch `main` |
 
-Pendências a confirmar na execução:
-- Autenticação do Gemini CLI (exportar `GEMINI_API_KEY` na hora de rodar — Arthur já tem a chave).
+Estado verificado das ferramentas (dez/2026):
+- `agy` v1.5.26 em `~/.local/bin/agy`, autenticado na conta AI Pro (token OAuth salvo), wrapper `agy-task` pronto. Cota Gemini 100% disponível.
+- `claude` em `~/.local/bin/claude` (instalado; auth por API key/ponte na hora de rodar).
+- `gemini` v0.74.0 em `~/.local/bin/gemini` (instalado; reserva).
+
+### Modelos — escala do Antigravity
+
+O Antigravity só fala protocolo Gemini (Ollama/DeepSeek não plugam), então toda a granularidade "forte pensa / barato executa" vira a própria escala do Gemini 4:
+
+| Papel | Modelo |
+|---|---|
+| PRD / planejamento (raciocínio pesado) | `gemini-4-neon-xhigh` (topo) |
+| Implementação das features | `gemini-4-neon-high` ou `gemini-4-carbon-high` |
+| Tarefas triviais / snippets / ajustes | `gemini-4-hydrogen-low` ou `gemini-4-neon-low` |
+| Avaliação independente | Claude Code (agente separado) |
 
 ---
 
@@ -148,8 +163,9 @@ catraca/
 
 ## 6. Orquestração dos agentes
 
-- **Implementadores**: Claude Code e Gemini CLI, alternando por feature. Na Wave 2, os dois rodam **simultaneamente** em 4 worktrees (2 cada) → prova de paralelismo ("primeiro commit de cada PR anterior ao último commit dos outros").
-- **Avaliadores**: cada feature avaliada por agente de **contexto separado** do implementador (quem implementa com Claude Code é avaliado pelo Gemini e vice-versa). Relatório commitado uma vez, nunca alterado, com data/commit/ferramenta/modelo/veredito por item + evidência.
+- **Implementador (todos os passos de código)**: Antigravity CLI (`agy-task`), na escala de modelos da seção 2 — forte para planejar/PRD, mais barato para tarefas granulares. Na Wave 2, o Antigravity roda **4 features em worktrees simultâneos** (via `agy -w`) → prova de paralelismo ("primeiro commit de cada PR anterior ao último commit dos outros").
+- **Avaliador (independente)**: Claude Code, sempre em **contexto separado** do implementador. Cada feature é avaliada contra seu contrato pelo Claude Code; relatório commitado uma vez, nunca alterado, com data/commit/ferramenta/modelo/veredito por item + evidência. Quem implementa (Antigravity) nunca avalia.
+- **Reserva**: Gemini CLI, entra só se o Antigravity ou o Claude Code travar.
 - **Fluxo do avaliador**: ao final, rodar os 18 passos contra a `main` a partir de **clone limpo** — é quando as features se encontram que as falhas aparecem.
 
 ---
@@ -158,19 +174,18 @@ catraca/
 
 1. **R07** — prova de concorrência é o calcanhar de aquiles. Mitigado por UPDATE atômico + teste dedicado + rajada repetida.
 2. **Custo de artefatos** — 8 features = 32 artefatos + PRD + estado. É o preço da demonstração metodológica.
-3. **Avaliação independente de verdade** — o maior risco de "falsificar" é o implementador avaliar a si mesmo. Agentes distintos, à risca.
-4. **Gemini CLI** — instalado (v0.74.0, em `~/.local/bin/gemini`); falta só exportar `GEMINI_API_KEY` na hora de rodar.
+3. **Avaliação independente de verdade** — o maior risco de "falsificar" é o implementador avaliar a si mesmo. Antigravity implementa, Claude Code avalia, à risca.
+4. **Headless do Antigravity** — `agy -p` falha em silêncio quando uma tool é negada (exit 0 sem output). Sempre conferir o artefato por fora, nunca confiar no exit code.
 
 ---
 
 ## 8. Plano de execução (próxima sessão)
 
-1. Exportar `GEMINI_API_KEY` antes de rodar o Gemini CLI (binário já instalado).
-2. Escrever o PRD (`prd/PRD.md`) — features, provê/consome, grafo, waves, critérios de aceite (cada um citando sua regra), critérios cross-feature, fora de escopo.
-3. Montar o esqueleto do repo + harness (docker-compose, scripts, seed, AGENTS.md).
-4. Wave 0 (F1, F2, F4) — spec/plano/contrato, depois implementação.
-5. Wave 1 (F3) — inclui o trabalho de R07.
-6. Wave 2 (F5, F6, F7, F8) — **paralela**, 4 worktrees, PRs.
-7. Avaliação independente de cada feature (agente separado) + arquivo de estado.
-8. Rodar o fluxo do avaliador (18 passos) contra clone limpo da `main`.
-9. Publicar no GitHub.
+1. Escrever o PRD (`prd/PRD.md`) — features, provê/consome, grafo, waves, critérios de aceite (cada um citando sua regra), critérios cross-feature, fora de escopo. (Antigravity `gemini-4-neon-xhigh`.)
+2. Montar o esqueleto do repo + harness (docker-compose, scripts, seed, AGENTS.md).
+3. Wave 0 (F1, F2, F4) — spec/plano/contrato, depois implementação.
+4. Wave 1 (F3) — inclui o trabalho de R07.
+5. Wave 2 (F5, F6, F7, F8) — **paralela**, 4 worktrees no Antigravity, PRs.
+6. Avaliação independente de cada feature (Claude Code) + arquivo de estado.
+7. Rodar o fluxo do avaliador (18 passos) contra clone limpo da `main`.
+8. Publicar no GitHub.
