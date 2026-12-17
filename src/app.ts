@@ -3,6 +3,7 @@ import { loadSession, organizerPrefixGuard } from "./middleware/auth";
 import { authRoutes } from "./routes/auth";
 import { eventRoutes } from "./routes/events";
 import { healthRoutes } from "./routes/health";
+import { partnerRoutes } from "./routes/partner";
 import { ticketRoutes } from "./routes/tickets";
 import { PaymentGateway, registerGateway } from "./services/gateway";
 import { applyGatewayDecision } from "./services/tickets";
@@ -57,6 +58,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   app.register(authRoutes);
   app.register(eventRoutes);
   app.register(ticketRoutes);
+  app.register(partnerRoutes);
 
   return app;
 }
