@@ -6,6 +6,7 @@ import {
   formatStartsAtForDisplay,
   formatStartsAtForInput,
 } from "../services/events";
+import { AuthContext } from "../types/fastify";
 import { escapeHtml, renderLayout } from "./layout";
 
 export interface EventFormValues {
@@ -35,7 +36,10 @@ function renderValidationErrors(errors?: string[]): string {
   return `<div class="errors" role="alert"><strong>Corrija os seguintes erros:</strong><ul>${items}</ul></div>`;
 }
 
-export function renderPublicShowcase(events: EventRecord[]): string {
+export function renderPublicShowcase(
+  events: EventRecord[],
+  auth?: AuthContext
+): string {
   const content =
     events.length === 0
       ? `<section class="panel"><p class="muted">Nenhum evento disponível no momento.</p></section>`
@@ -57,6 +61,7 @@ export function renderPublicShowcase(events: EventRecord[]): string {
 
   return renderLayout({
     title: "Vitrine de Eventos",
+    auth,
     body: `
       <h1>Eventos disponíveis</h1>
       ${content}
@@ -66,7 +71,8 @@ export function renderPublicShowcase(events: EventRecord[]): string {
 
 export function renderOrganizerEventsList(
   events: EventRecord[],
-  organizerName: string
+  organizerName: string,
+  auth?: AuthContext
 ): string {
   const rows =
     events.length === 0
@@ -104,6 +110,7 @@ export function renderOrganizerEventsList(
 
   return renderLayout({
     title: "Meus Eventos",
+    auth,
     body: `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.25rem;">
         <div>
@@ -120,11 +127,13 @@ export function renderOrganizerEventsList(
 export function renderNewEventPage(options?: {
   values?: EventFormValues;
   errors?: string[];
+  auth?: AuthContext;
 }): string {
   const values = options?.values ?? {};
 
   return renderLayout({
     title: "Novo Evento",
+    auth: options?.auth,
     body: `
       <h1>Criar novo evento</h1>
       <p><a href="/organizer/events">&larr; Voltar para meus eventos</a></p>
@@ -164,6 +173,7 @@ export function renderEventManagePage(
     editValues?: EventFormValues;
     errors?: string[];
     actionError?: string;
+    auth?: AuthContext;
   }
 ): string {
   const safeId = escapeHtml(event.id);
@@ -281,6 +291,7 @@ export function renderEventManagePage(
 
   return renderLayout({
     title: `Gestão: ${event.name}`,
+    auth: options?.auth,
     body: `
       <p><a href="/organizer/events">&larr; Voltar para meus eventos</a></p>
       ${actionErrorBanner}

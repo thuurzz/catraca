@@ -1,3 +1,5 @@
+import { AuthContext } from "../types/fastify";
+
 export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -10,6 +12,37 @@ export function escapeHtml(value: string): string {
 export interface LayoutOptions {
   title: string;
   body: string;
+  auth?: AuthContext;
+}
+
+function renderNavLinks(auth?: AuthContext): string {
+  if (auth?.role === "participant" && auth.user) {
+    return `
+      <a href="/">Vitrine</a>
+      <a href="/my-tickets">Meus ingressos</a>
+      <span class="user-badge">${escapeHtml(auth.user.name)}</span>
+      <form method="POST" action="/logout" class="inline-form">
+        <button type="submit" class="nav-logout">Sair</button>
+      </form>
+    `;
+  }
+
+  if (auth?.role === "organizer" && auth.user) {
+    return `
+      <a href="/">Vitrine</a>
+      <a href="/organizer/events">Meus eventos</a>
+      <span class="user-badge">${escapeHtml(auth.user.name)}</span>
+      <form method="POST" action="/logout" class="inline-form">
+        <button type="submit" class="nav-logout">Sair</button>
+      </form>
+    `;
+  }
+
+  return `
+    <a href="/">Vitrine</a>
+    <a href="/login">Entrar</a>
+    <a href="/register">Criar conta</a>
+  `;
 }
 
 export function renderLayout(options: LayoutOptions): string {
@@ -54,6 +87,7 @@ export function renderLayout(options: LayoutOptions): string {
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
+      flex-wrap: wrap;
     }
     header nav .brand {
       font-weight: 700;
@@ -63,11 +97,29 @@ export function renderLayout(options: LayoutOptions): string {
     }
     header nav .links {
       display: flex;
+      align-items: center;
       gap: 1rem;
+      flex-wrap: wrap;
     }
     header nav a {
       color: var(--primary);
       text-decoration: none;
+    }
+    .user-badge {
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .inline-form {
+      display: inline;
+      margin: 0;
+    }
+    .nav-logout {
+      padding: 0.3rem 0.7rem;
+      font-size: 0.85rem;
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid #fecaca;
     }
     main {
       max-width: 960px;
@@ -157,8 +209,7 @@ export function renderLayout(options: LayoutOptions): string {
     <nav>
       <a class="brand" href="/">Catraca</a>
       <div class="links">
-        <a href="/">Vitrine</a>
-        <a href="/organizer/events">Área do Organizador</a>
+        ${renderNavLinks(options.auth)}
       </div>
     </nav>
   </header>
@@ -172,12 +223,14 @@ export function renderLayout(options: LayoutOptions): string {
 export function renderErrorPage(
   title: string,
   message: string,
-  statusCode: number
+  statusCode: number,
+  auth?: AuthContext
 ): string {
   const safeTitle = escapeHtml(title);
   const safeMessage = escapeHtml(message);
   return renderLayout({
     title,
+    auth,
     body: `
       <section class="panel">
         <h1>${statusCode} — ${safeTitle}</h1>

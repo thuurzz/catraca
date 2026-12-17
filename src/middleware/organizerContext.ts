@@ -1,27 +1,10 @@
 import { FastifyReply, FastifyRequest } from "fastify";
 import * as db from "../db/pool";
+import { AuthContext, AuthenticatedAccount } from "../types/fastify";
 import { renderErrorPage } from "../views/layout";
 
-export interface OrganizerAccount {
-  id: string;
-  name: string;
-  email: string;
-  role: "organizer" | "participant";
-}
-
-export interface TransversalAuthContext {
-  role: "visitor" | "participant" | "organizer";
-  user: OrganizerAccount | null;
-  sessionToken?: string | null;
-}
-
-declare module "fastify" {
-  interface FastifyRequest {
-    account?: OrganizerAccount | null;
-    auth?: TransversalAuthContext;
-    organizer?: OrganizerAccount;
-  }
-}
+export type OrganizerAccount = AuthenticatedAccount;
+export type TransversalAuthContext = AuthContext;
 
 export function wantsJson(request: FastifyRequest): boolean {
   const accept = request.headers.accept ?? "";
@@ -46,7 +29,8 @@ function sendUnauthorized(request: FastifyRequest, reply: FastifyReply) {
       renderErrorPage(
         "Acesso não autorizado",
         "É necessário estar autenticado como organizador para acessar esta página.",
-        401
+        401,
+        request.auth
       )
     );
 }
@@ -65,7 +49,8 @@ function sendForbidden(request: FastifyRequest, reply: FastifyReply) {
       renderErrorPage(
         "Acesso negado",
         "Você não tem permissão para acessar este recurso.",
-        403
+        403,
+        request.auth
       )
     );
 }
@@ -73,7 +58,7 @@ function sendForbidden(request: FastifyRequest, reply: FastifyReply) {
 /**
  * Resolve o organizador da requisição respeitando a fronteira transversal com F2 (R13):
  * - Com F2 integrada: prioriza `request.account` (ou `request.auth`) preenchido pela sessão.
- * - Antes da integração de F2 (Wave 0): aceita o header `X-Organizer-Id` validado contra
+ * - Fallback Wave 0: aceita o header `X-Organizer-Id` validado contra
  *   `accounts` exigindo `role = 'organizer'`.
  */
 export async function requireOrganizerContext(

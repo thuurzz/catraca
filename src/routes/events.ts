@@ -68,7 +68,7 @@ function sendAccessOrNotFoundError(
   return reply
     .code(err.statusCode)
     .type("text/html; charset=utf-8")
-    .send(renderErrorPage(title, message, err.statusCode));
+    .send(renderErrorPage(title, message, err.statusCode, request.auth));
 }
 
 export async function eventRoutes(app: FastifyInstance): Promise<void> {
@@ -83,7 +83,7 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
     return reply
       .code(200)
       .type("text/html; charset=utf-8")
-      .send(renderPublicShowcase(events));
+      .send(renderPublicShowcase(events, request.auth));
   });
 
   // Área do organizador: listagem exclusiva dos próprios eventos (R13)
@@ -101,7 +101,7 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
       return reply
         .code(200)
         .type("text/html; charset=utf-8")
-        .send(renderOrganizerEventsList(events, organizer.name));
+        .send(renderOrganizerEventsList(events, organizer.name, request.auth));
     }
   );
 
@@ -109,11 +109,11 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
   app.get(
     "/organizer/events/new",
     { preHandler: requireOrganizerContext },
-    async (_request, reply) => {
+    async (request, reply) => {
       return reply
         .code(200)
         .type("text/html; charset=utf-8")
-        .send(renderNewEventPage());
+        .send(renderNewEventPage({ auth: request.auth }));
     }
   );
 
@@ -150,6 +150,7 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
               renderNewEventPage({
                 values: extractFormValues(body),
                 errors: err.messages,
+                auth: request.auth,
               })
             );
         }
@@ -177,7 +178,7 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
         return reply
           .code(200)
           .type("text/html; charset=utf-8")
-          .send(renderEventManagePage(event));
+          .send(renderEventManagePage(event, { auth: request.auth }));
       } catch (err) {
         if (err instanceof EventDomainError) {
           return sendAccessOrNotFoundError(request, reply, err);
@@ -232,6 +233,7 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
               renderEventManagePage(event, {
                 editValues: extractFormValues(body),
                 errors: err.messages,
+                auth: request.auth,
               })
             );
         }
@@ -239,7 +241,12 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
         return reply
           .code(err.statusCode)
           .type("text/html; charset=utf-8")
-          .send(renderEventManagePage(event, { actionError: err.message }));
+          .send(
+            renderEventManagePage(event, {
+              actionError: err.message,
+              auth: request.auth,
+            })
+          );
       }
       throw err;
     }
@@ -290,7 +297,12 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
           return reply
             .code(err.statusCode)
             .type("text/html; charset=utf-8")
-            .send(renderEventManagePage(event, { actionError: err.message }));
+            .send(
+              renderEventManagePage(event, {
+                actionError: err.message,
+                auth: request.auth,
+              })
+            );
         }
         throw err;
       }
@@ -330,7 +342,12 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
           return reply
             .code(err.statusCode)
             .type("text/html; charset=utf-8")
-            .send(renderEventManagePage(event, { actionError: err.message }));
+            .send(
+              renderEventManagePage(event, {
+                actionError: err.message,
+                auth: request.auth,
+              })
+            );
         }
         throw err;
       }

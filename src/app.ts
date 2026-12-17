@@ -1,4 +1,6 @@
 import Fastify, { FastifyInstance } from "fastify";
+import { loadSession, organizerPrefixGuard } from "./middleware/auth";
+import { authRoutes } from "./routes/auth";
 import { eventRoutes } from "./routes/events";
 import { healthRoutes } from "./routes/health";
 
@@ -28,7 +30,14 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     }
   );
 
+  // Hooks globais de F2 (Contas e Acesso):
+  // 1. Resolve sessão (popula request.auth e request.account), ignorando /health e /api/partner/*
+  // 2. Guarda de prefixo /organizer (Camada 1 de isolamento R13)
+  app.addHook("onRequest", loadSession);
+  app.addHook("onRequest", organizerPrefixGuard);
+
   app.register(healthRoutes);
+  app.register(authRoutes);
   app.register(eventRoutes);
 
   return app;
