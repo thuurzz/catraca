@@ -63,7 +63,10 @@ O `up.sh` é idempotente: aplica `db/schema.sql`, as migrações em `db/migratio
 
 **PRs da wave paralela (Wave 2 — F5, F6, F7, F8):**
 
-<!-- PR_LINKS -->
+- [PR #1 — F5 Check-in](https://github.com/thuurzz/catraca/pull/1)
+- [PR #2 — F6 Cancelamento](https://github.com/thuurzz/catraca/pull/2)
+- [PR #3 — F7 Painel](https://github.com/thuurzz/catraca/pull/3)
+- [PR #4 — F8 API de Parceiros](https://github.com/thuurzz/catraca/pull/4)
 
 ## Decisões
 
