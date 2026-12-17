@@ -31,6 +31,10 @@ services:
       DB_NAME: ${DB_NAME:-catraca}
       DATABASE_URL: postgres://${DB_USER:-catraca}:${DB_PASSWORD:-catraca}@db:5432/${DB_NAME:-catraca}
       GATEWAY_MODE: ${GATEWAY_MODE:-simulated}
+      GATEWAY_FAST_MIN_MS: ${GATEWAY_FAST_MIN_MS:-2100}
+      GATEWAY_FAST_MAX_MS: ${GATEWAY_FAST_MAX_MS:-4000}
+      GATEWAY_SLOW_MIN_MS: ${GATEWAY_SLOW_MIN_MS:-31000}
+      GATEWAY_SLOW_MAX_MS: ${GATEWAY_SLOW_MAX_MS:-38000}
       PARTNER_API_KEY: ${PARTNER_API_KEY:-partner-key-catraca-123}
     ports:
       - "${PORT:-3000}:${PORT:-3000}"
