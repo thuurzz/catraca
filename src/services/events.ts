@@ -464,6 +464,10 @@ export async function listPublishedEvents(): Promise<EventRecord[]> {
   return result.rows.map(mapRowToEventRecord);
 }
 
+function isProvided(v: unknown): boolean {
+  return v !== undefined && v !== null && v !== "";
+}
+
 export async function updateEvent(
   eventId: string,
   organizerId: string,
@@ -493,7 +497,16 @@ export async function updateEvent(
       );
     }
 
-    const validated = validateEventInput(input, now);
+    const merged: EventRawInput = {
+      name: isProvided(input.name) ? input.name : existing.name,
+      startsAt: isProvided(input.startsAt) ? input.startsAt : existing.starts_at,
+      location: isProvided(input.location) ? input.location : existing.location,
+      capacity: isProvided(input.capacity) ? input.capacity : Number(existing.capacity),
+      priceCents: isProvided(input.priceCents)
+        ? input.priceCents
+        : Number(existing.price_cents),
+    };
+    const validated = validateEventInput(merged, now);
     const occupiedSeats = Number(existing.occupied_seats);
 
     if (validated.capacity < occupiedSeats) {
