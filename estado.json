@@ -1,0 +1,55 @@
+{
+  "projeto": "catraca",
+  "descricao": "MVP de venda de ingressos — estado das features e relatório de avaliação mais recente de cada uma.",
+  "ultima_atualizacao": "2026-12-17T12:20:00-03:00",
+  "features": {
+    "F1": {
+      "nome": "Eventos",
+      "wave": 0,
+      "status": "concluida",
+      "relatorio": "features/f1-eventos/relatorios/avaliacao-01.md"
+    },
+    "F2": {
+      "nome": "Contas e Acesso",
+      "wave": 0,
+      "status": "concluida",
+      "relatorio": "features/f2-contas/relatorios/avaliacao-01.md"
+    },
+    "F3": {
+      "nome": "Compras e Vagas",
+      "wave": 1,
+      "status": "concluida",
+      "relatorio": "features/f3-compras/relatorios/avaliacao-01.md"
+    },
+    "F4": {
+      "nome": "Gateway de Pagamento",
+      "wave": 0,
+      "status": "concluida",
+      "relatorio": "features/f4-gateway/relatorios/avaliacao-01.md"
+    },
+    "F5": {
+      "nome": "Check-in",
+      "wave": 2,
+      "status": "concluida",
+      "relatorio": "features/f5-check-in/relatorios/avaliacao-01.md"
+    },
+    "F6": {
+      "nome": "Cancelamento",
+      "wave": 2,
+      "status": "concluida",
+      "relatorio": "features/f6-cancelamento/relatorios/avaliacao-01.md"
+    },
+    "F7": {
+      "nome": "Painel",
+      "wave": 2,
+      "status": "concluida",
+      "relatorio": "features/f7-painel/relatorios/avaliacao-01.md"
+    },
+    "F8": {
+      "nome": "API de Parceiros",
+      "wave": 2,
+      "status": "concluida",
+      "relatorio": "features/f8-api-parceiros/relatorios/avaliacao-01.md"
+    }
+  }
+}
