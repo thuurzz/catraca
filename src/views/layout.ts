@@ -229,6 +229,29 @@ export function renderLayout(options: LayoutOptions): string {
       border-bottom: 1px solid var(--border);
     }
     .muted { color: var(--muted); }
+    .panel-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0 0;
+    }
+    .metric-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem 0.9rem;
+    }
+    .metric-card dt {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .metric-card dd {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
