@@ -499,7 +499,9 @@ export async function updateEvent(
 
     const merged: EventRawInput = {
       name: isProvided(input.name) ? input.name : existing.name,
-      startsAt: isProvided(input.startsAt) ? input.startsAt : existing.starts_at,
+      startsAt: isProvided(input.startsAt)
+        ? input.startsAt
+        : toIsoString(existing.starts_at),
       location: isProvided(input.location) ? input.location : existing.location,
       capacity: isProvided(input.capacity) ? input.capacity : Number(existing.capacity),
       priceCents: isProvided(input.priceCents)
