@@ -71,6 +71,27 @@ function createInMemoryDbMock() {
   ): Promise<QueryResult<T>> => {
     const sql = text.replace(/\s+/g, " ").trim();
 
+    if (sql.startsWith("SET TRANSACTION ")) {
+      return { rows: [] as T[], rowCount: 0 } as QueryResult<T>;
+    }
+
+    if (sql.startsWith("SELECT COUNT(*) FILTER (WHERE status = 'confirmed')")) {
+      return {
+        rows: [
+          {
+            confirmed_count: 0,
+            pending_count: 0,
+            checked_in_count: 0,
+            declined_count: 0,
+            cancelled_count: 0,
+            refunded_count: 0,
+            revenue_cents: "0",
+          },
+        ] as unknown as T[],
+        rowCount: 1,
+      } as QueryResult<T>;
+    }
+
     if (sql.startsWith("SELECT id, name, email, role FROM accounts WHERE id = $1")) {
       const account = accounts.get(String(params[0]));
       return {

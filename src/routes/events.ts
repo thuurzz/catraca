@@ -14,6 +14,7 @@ import {
   publishEvent,
   updateEvent,
 } from "../services/events";
+import { getEventPanel, getOrganizerEventWithPanel } from "../services/panel";
 import {
   EventFormValues,
   renderEventManagePage,
@@ -171,17 +172,20 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
 
       try {
         await tryResolveDueCharges(app);
-        const event = await getOrganizerEventById(id, organizer.id);
+        const { event, panel } = await getOrganizerEventWithPanel(
+          id,
+          organizer.id
+        );
         const manageUrl = `/organizer/events/${event.id}`;
 
         if (wantsJson(request)) {
-          return reply.code(200).send({ event, manageUrl });
+          return reply.code(200).send({ event, manageUrl, panel });
         }
 
         return reply
           .code(200)
           .type("text/html; charset=utf-8")
-          .send(renderEventManagePage(event, { auth: request.auth }));
+          .send(renderEventManagePage(event, { auth: request.auth, panel }));
       } catch (err) {
         if (err instanceof EventDomainError) {
           return sendAccessOrNotFoundError(request, reply, err);
@@ -228,6 +232,7 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
         }
 
         const event = await getOrganizerEventById(id, organizer.id);
+        const panel = await getEventPanel(event);
         if (err.statusCode === 422) {
           return reply
             .code(422)
@@ -237,6 +242,7 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
                 editValues: extractFormValues(body),
                 errors: err.messages,
                 auth: request.auth,
+                panel,
               })
             );
         }
@@ -248,6 +254,7 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
             renderEventManagePage(event, {
               actionError: err.message,
               auth: request.auth,
+              panel,
             })
           );
       }
@@ -297,6 +304,7 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
           }
 
           const event = await getOrganizerEventById(id, organizer.id);
+          const panel = await getEventPanel(event);
           return reply
             .code(err.statusCode)
             .type("text/html; charset=utf-8")
@@ -304,6 +312,7 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
               renderEventManagePage(event, {
                 actionError: err.message,
                 auth: request.auth,
+                panel,
               })
             );
         }
@@ -347,6 +356,7 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
           }
 
           const event = await getOrganizerEventById(id, organizer.id);
+          const panel = await getEventPanel(event);
           return reply
             .code(err.statusCode)
             .type("text/html; charset=utf-8")
@@ -354,6 +364,7 @@ export async function eventRoutes(app: FastifyInstance): Promise<void> {
               renderEventManagePage(event, {
                 actionError: err.message,
                 auth: request.auth,
+                panel,
               })
             );
         }

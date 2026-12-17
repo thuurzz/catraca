@@ -6,9 +6,11 @@ import {
   formatStartsAtForDisplay,
   formatStartsAtForInput,
 } from "../services/events";
+import type { EventPanelMetrics } from "../services/panel";
 import { AuthContext } from "../types/fastify";
 import { CheckInViewFeedback, renderCheckInSection } from "./checkin";
 import { escapeHtml, renderLayout } from "./layout";
+import { renderEventPanelSection } from "./panel";
 
 export interface EventFormValues {
   name?: string;
@@ -224,6 +226,7 @@ export function renderEventManagePage(
     actionError?: string;
     auth?: AuthContext;
     checkInResult?: CheckInViewFeedback;
+    panel?: EventPanelMetrics;
   }
 ): string {
   const safeId = escapeHtml(event.id);
@@ -315,14 +318,17 @@ export function renderEventManagePage(
       </section>
     `;
 
-  const panelSection = `
-    <section id="event-panel" class="panel">
-      <h2>Painel do evento</h2>
-      <p><strong>Vagas disponíveis:</strong> ${event.availableSeats}</p>
-      <p><strong>Lotação:</strong> ${event.capacity}</p>
-      <p><strong>Vagas ocupadas:</strong> ${event.occupiedSeats}</p>
-    </section>
-  `;
+  const panel: EventPanelMetrics = options?.panel ?? {
+    confirmed: 0,
+    pending: 0,
+    checkIns: 0,
+    availableSeats: event.availableSeats,
+    revenueCents: 0,
+    revenueFormatted: formatPriceCents(0),
+    refunded: 0,
+  };
+
+  const panelSection = renderEventPanelSection(panel);
 
   const checkinSection = renderCheckInSection(event, options?.checkInResult);
 

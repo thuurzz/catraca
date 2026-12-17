@@ -248,6 +248,10 @@ export function createInMemoryCatracaDb() {
       return { rows: [] as T[], rowCount: 0 } as QueryResult<T>;
     }
 
+    if (sql.startsWith("SET TRANSACTION ")) {
+      return { rows: [] as T[], rowCount: 0 } as QueryResult<T>;
+    }
+
     if (sql === "COMMIT") {
       if (txState) {
         txState.active = false;
@@ -1020,6 +1024,20 @@ export function createInMemoryCatracaDb() {
         ] as unknown as T[],
         rowCount: 1,
       } as QueryResult<T>;
+    }
+
+    if (sql.startsWith("UPDATE tickets SET status = $2, updated_at = NOW() WHERE id = $1")) {
+      const row = tickets.get(String(params[0]));
+      if (!row) {
+        return { rows: [] as T[], rowCount: 0 } as QueryResult<T>;
+      }
+      const prev = { ...row };
+      row.status = String(params[1]) as TicketStatus;
+      row.updated_at = new Date();
+      recordUndo(txState, () => {
+        tickets.set(row.id, prev);
+      });
+      return { rows: [{ ...row }] as unknown as T[], rowCount: 1 } as QueryResult<T>;
     }
 
     if (sql.startsWith("DELETE FROM tickets WHERE event_id = $1")) {
