@@ -295,7 +295,7 @@ export function renderEventManagePage(
       ? `
       <section id="event-cancel" class="panel">
         <h2>Cancelamento</h2>
-        <p>O cancelamento é irreversível. O evento sairá da vitrine e não poderá ser editado nem republicado.</p>
+        <p>O cancelamento é irreversível. O evento sairá da vitrine e da API de parceiros, não poderá ser editado nem republicado, ingressos confirmados serão estornados e ingressos pendentes serão cancelados.</p>
         <form method="POST" action="/organizer/events/${safeId}/cancel">
           <button type="submit" class="danger">Cancelar evento</button>
         </form>

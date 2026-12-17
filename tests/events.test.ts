@@ -161,6 +161,23 @@ function createInMemoryDbMock() {
       return { rows: [{ ...existing }] as unknown as T[], rowCount: 1 } as QueryResult<T>;
     }
 
+    if (sql.startsWith("UPDATE tickets SET status = 'refunded'")) {
+      return { rows: [] as unknown as T[], rowCount: 0 } as QueryResult<T>;
+    }
+
+    if (sql.startsWith("UPDATE tickets SET status = 'cancelled'")) {
+      return { rows: [] as unknown as T[], rowCount: 0 } as QueryResult<T>;
+    }
+
+    if (sql.startsWith("UPDATE events SET occupied_seats = 0")) {
+      const existing = events.get(String(params[0]));
+      if (existing) {
+        existing.occupied_seats = 0;
+        existing.updated_at = new Date();
+      }
+      return { rows: [] as unknown as T[], rowCount: existing ? 1 : 0 } as QueryResult<T>;
+    }
+
     if (sql.startsWith("UPDATE events SET occupied_seats = $2 WHERE id = $1")) {
       const existing = events.get(String(params[0]));
       if (existing) {
