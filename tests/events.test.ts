@@ -860,4 +860,73 @@ describe("F1 — Fluxo HTTP completo de Eventos (F1-CA01..F1-CA07 e CF-11)", () 
     );
     expect(cancelledViaTx.status).toBe("cancelled");
   });
+
+  it("edita preço via formulário HTML (campo `price`) e persiste em centavos — regressão do revisor", async () => {
+    // Cria evento com preço R$100,00 via API (priceCents)
+    const createRes = await app.inject({
+      method: "POST",
+      url: "/organizer/events",
+      headers: {
+        "x-organizer-id": "acc_orga",
+        "content-type": "application/json",
+        accept: "application/json",
+      },
+      payload: {
+        name: "Show Repreço",
+        startsAt: FUTURE_DATE,
+        location: "Bar Central",
+        capacity: 10,
+        priceCents: 10000,
+      },
+    });
+    expect(createRes.statusCode).toBe(201);
+    const eventId: string = createRes.json().event.id;
+    createdEventIds.push(eventId);
+
+    // Edita o preço para R$150,00 através do formulário HTML (campo `price`, em reais)
+    const editForm = new URLSearchParams({
+      name: "Show Repreço",
+      startsAt: "2027-06-15T19:00",
+      location: "Bar Central",
+      capacity: "10",
+      price: "150,00",
+    }).toString();
+
+    const editRes = await app.inject({
+      method: "POST",
+      url: `/organizer/events/${eventId}/edit`,
+      headers: {
+        "x-organizer-id": "acc_orga",
+        "content-type": "application/x-www-form-urlencoded",
+      },
+      payload: editForm,
+    });
+    expect(editRes.statusCode).toBe(303);
+
+    // O preço deve ter mudado para 15000 centavos (R$150,00), não permanecer 10000
+    const getRes = await app.inject({
+      method: "GET",
+      url: `/organizer/events/${eventId}`,
+      headers: {
+        "x-organizer-id": "acc_orga",
+        accept: "application/json",
+      },
+    });
+    expect(getRes.statusCode).toBe(200);
+    expect(getRes.json().event.priceCents).toBe(15000);
+
+    // Edição parcial via JSON mantém priceCents quando `price` não é enviado
+    const partialRes = await app.inject({
+      method: "PATCH",
+      url: `/organizer/events/${eventId}`,
+      headers: {
+        "x-organizer-id": "acc_orga",
+        "content-type": "application/json",
+        accept: "application/json",
+      },
+      payload: { capacity: 12 },
+    });
+    expect(partialRes.statusCode).toBe(200);
+    expect(partialRes.json().event.priceCents).toBe(15000);
+  });
 });

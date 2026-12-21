@@ -497,6 +497,11 @@ export async function updateEvent(
       );
     }
 
+    // O formulário HTML submete `price` (em reais), enquanto a API/JSON pode
+    // submeter `priceCents`. Ambos precisam ser propagados para o validador,
+    // que converte `price` → centavos via parsePriceToCents. Se `price` vier
+    // preenchido (e `priceCents` não), o `priceCents` deve ficar ausente para
+    // que o validador use o `price` — caso contrário o preço antigo prevaleceria.
     const merged: EventRawInput = {
       name: isProvided(input.name) ? input.name : existing.name,
       startsAt: isProvided(input.startsAt)
@@ -506,7 +511,10 @@ export async function updateEvent(
       capacity: isProvided(input.capacity) ? input.capacity : Number(existing.capacity),
       priceCents: isProvided(input.priceCents)
         ? input.priceCents
-        : Number(existing.price_cents),
+        : isProvided(input.price)
+          ? undefined
+          : Number(existing.price_cents),
+      price: isProvided(input.price) ? input.price : undefined,
     };
     const validated = validateEventInput(merged, now);
     const occupiedSeats = Number(existing.occupied_seats);
